@@ -36,6 +36,7 @@ def create_booking(payload: BookingCreate, db: Session = Depends(get_db)):
         receiver_country=payload.receiver.country,
         receiver_postal_code=payload.receiver.postal_code,
         package_json=json.dumps(payload.pkg.model_dump(), ensure_ascii=False),
+        tracking_mode=(payload.tracking_mode if payload.tracking_mode in ("in_transit", "courier") else "in_transit"),
         status="Pending Review",
     )
     db.add(booking)
@@ -66,7 +67,7 @@ def all_bookings(db: Session = Depends(get_db), admin=Depends(require_admin)):
     return list(db.scalars(select(Booking).order_by(Booking.created_at.desc())))
 
 
-@router.post("/{booking_id}/status", response_model=BookingRead)
+@router.post("/${booking_id}/status", response_model=BookingRead)
 def set_status(booking_id: int, payload: dict, db: Session = Depends(get_db), admin=Depends(require_admin)):
     booking = db.get(Booking, booking_id)
     if not booking:

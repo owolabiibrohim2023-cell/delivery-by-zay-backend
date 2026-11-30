@@ -39,12 +39,16 @@ class BookingCreate(BaseModel):
     sender: SenderInfo
     receiver: ReceiverInfo
     pkg: PackageInfo
+    # 'in_transit' (DBZ milestone tracking, payment-gated) or 'courier'
+    tracking_mode: str = Field(default="in_transit")
 
 
 class BookingRead(BaseModel):
     id: int
     reference: str
     status: str
+    tracking_mode: str
+    shipment_id: int | None = None
     created_at: datetime
     sender_name: str
     sender_email: str

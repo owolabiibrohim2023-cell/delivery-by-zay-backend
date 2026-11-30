@@ -16,9 +16,10 @@ class TrackingEvent(Base):
         ForeignKey("shipments.id", ondelete="CASCADE"), index=True
     )
     status: Mapped[str] = mapped_column(String(40), index=True)
+    previous_status: Mapped[str | None] = mapped_column(String(40))
     location: Mapped[str | None] = mapped_column(String(255))
     note: Mapped[str | None] = mapped_column(String(1000))
-    created_by: Mapped[str | None] = mapped_column(String(255))  # admin email
+    created_by: Mapped[str | None] = mapped_column(String(255))  # admin email / system
     event_time: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )

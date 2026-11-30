@@ -10,12 +10,15 @@ from app.database import Base
 # Allowed shipment statuses (mirrors frontend dataset)
 STATUSES = (
     "Booking Received",
+    "Payment Pending",
+    "Payment Confirmed",
     "Processing",
     "Shipment Received",
     "In Transit",
     "Customs Clearance",
     "Out for Delivery",
     "Delivered",
+    "Cancelled",
     "On Hold",
 )
 
@@ -54,6 +57,12 @@ class Shipment(Base):
     estimated_delivery: Mapped[date | None] = mapped_column(Date)
     delivered_at: Mapped[date | None] = mapped_column(Date)
     internal_notes: Mapped[str | None] = mapped_column(String(2000))
+
+    # Payment gate — active tracking exists only after a verified payment.
+    paid: Mapped[bool] = mapped_column(default=False, index=True)
+    payment_id: Mapped[int | None] = mapped_column(index=True)
+    # 'in_transit' (DBZ milestone tracking) or 'courier' (carrier portal)
+    tracking_mode: Mapped[str] = mapped_column(String(20), default="in_transit", index=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()

@@ -2,6 +2,7 @@
 
 from functools import lru_cache
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -9,12 +10,21 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
     # Application
-    app_name: str = "D3Z Logistics API"
+    app_name: str = "DBZ Logistics API"
     env: str = "development"
     secret_key: str = "change-me"
 
     # Database (PostgreSQL / Supabase; SQLite fallback for local dev only)
     database_url: str = "sqlite:///./d3z_dev.db"
+
+    @field_validator("database_url", mode="before")
+    @classmethod
+    def _normalize_database_url(cls, value: str) -> str:
+        """Accept plain postgresql:// URLs (Render/Supabase/Heroku style) and
+        route them through the psycopg 3 driver this project ships with."""
+        if isinstance(value, str) and value.startswith("postgresql://"):
+            return value.replace("postgresql://", "postgresql+psycopg://", 1)
+        return value
 
     # CORS
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"

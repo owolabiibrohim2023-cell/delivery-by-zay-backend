@@ -9,6 +9,7 @@ from app.models.quotation import Quotation
 from app.routers.auth import get_current_user, require_admin
 from app.schemas.quotation import QuotationCreate, QuotationRead
 from app.services.email_service import send_templated
+from app.utils.audit import write_audit
 from app.utils.format_refs import generate_reference
 
 router = APIRouter(prefix="/quotes", tags=["quotes"])
@@ -56,6 +57,15 @@ def respond(quote_id: int, payload: dict, db: Session = Depends(get_db), admin=D
     quote.response = payload.get("message")
     quote.status = "Responded"
     quote.responded_by = admin.email
+    write_audit(
+        db,
+        actor_email=admin.email,
+        actor_role="admin",
+        action="quote.respond",
+        entity_type="quotation",
+        entity_id=str(quote.id),
+        detail=(payload.get("message") or "")[:200],
+    )
     db.commit()
     db.refresh(quote)
 

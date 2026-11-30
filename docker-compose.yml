@@ -1,0 +1,67 @@
+# ============================================================
+# DBZ – Delivered by Zay — FastAPI + PostgreSQL (Docker Compose)
+#
+#   • postgres : 5432 INSIDE the network, host port 5700
+#   • backend  : FastAPI on host port 8000 (docs at /api/docs)
+#   • data persists in the named volume `dbz_pgdata` — normal
+#     restarts never delete data
+#
+#   Start:      docker compose up -d --build
+#   Migrate:    docker compose exec backend alembic upgrade head
+#   Admin:      docker compose exec backend python scripts/create_admin.py
+# ============================================================
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: dbz-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-d3z}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-d3z}
+      POSTGRES_DB: ${POSTGRES_DB:-d3z}
+    ports:
+      - "5700:5432" # Windows host port 5700 → container 5432
+    volumes:
+      - dbz_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-d3z} -d ${POSTGRES_DB:-d3z}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    # NOTE: do NOT publish 5432 publicly in production — restrict the host
+    # port (5700) with a firewall, or remove the ports mapping entirely.
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: dbz-backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy # backend waits for DB readiness
+    environment:
+      # Inside Docker the backend connects to the SERVICE NAME `db`,
+      # never localhost.
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-d3z}:${POSTGRES_PASSWORD:-d3z}@db:5432/${POSTGRES_DB:-d3z}
+      ENV: ${ENV:-development}
+      SECRET_KEY: ${SECRET_KEY:?set SECRET_KEY in .env}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?set JWT_SECRET_KEY in .env}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173}
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:5173}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      PAYSTACK_SECRET_KEY: ${PAYSTACK_SECRET_KEY:-}
+      PAYSTACK_PUBLIC_KEY: ${PAYSTACK_PUBLIC_KEY:-}
+      PAYMENTS_ENABLED: ${PAYMENTS_ENABLED:-false}
+    ports:
+      - "8000:8000"
+    # Alembic migrations run on first boot (safe + idempotent), then uvicorn
+    command: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000"
+
+volumes:
+  dbz_pgdata:

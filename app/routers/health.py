@@ -10,9 +10,9 @@ router = APIRouter(tags=["health"])
 @router.get("/health")
 def health():
     """GET /api/health — expected response:
-    {"status":"ok","service":"D3Z Logistics API"}
+    {"status":"ok","service":"DBZ Logistics API"}
     """
-    return {"status": "ok", "service": "D3Z Logistics API"}
+    return {"status": "ok", "service": "DBZ Logistics API"}
 
 
 @router.get("/info")

@@ -1,0 +1,11 @@
+# DBZ backend — never bake these into the image
+.env
+*.db
+*.db-journal
+__pycache__/
+*.pyc
+.pytest_cache/
+migrations/versions/__pycache__/
+tests/
+README.md
+docker-compose.yml

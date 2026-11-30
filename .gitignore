@@ -1,1 +1,8 @@
-d3z_dev.db
+
+venv/
+.venv/
+__pycache__/
+*.pyc
+.env
+*.db
+*.sqlite3

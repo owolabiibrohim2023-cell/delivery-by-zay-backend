@@ -51,15 +51,15 @@ def send_email(to: str, subject: str, body: str, reply_to: str | None = None) ->
 def send_templated(template: str, to: str, context: dict) -> bool:
     """Simple template dispatcher for the prepared notification types."""
     subjects = {
-        "registration": "Welcome to D3Z – Delivered by Zay",
-        "password_reset": "Reset your D3Z password",
-        "booking_confirmation": "Your D3Z booking has been received",
-        "booking_approval": "Your D3Z booking has been approved",
-        "quotation_response": "Your D3Z quotation is ready",
-        "shipment_status": "Your D3Z shipment status changed",
-        "shipment_dispatch": "Your D3Z shipment has been dispatched",
-        "delivery": "Your D3Z shipment has been delivered",
+        "registration": "Welcome to DBZ – Delivered by Zay",
+        "password_reset": "Reset your DBZ password",
+        "booking_confirmation": "Your DBZ booking has been received",
+        "booking_approval": "Your DBZ booking has been approved",
+        "quotation_response": "Your DBZ quotation is ready",
+        "shipment_status": "Your DBZ shipment status changed",
+        "shipment_dispatch": "Your DBZ shipment has been dispatched",
+        "delivery": "Your DBZ shipment has been delivered",
     }
-    subject = subjects.get(template, "D3Z notification")
-    body = f"Hello {context.get('name', 'there')},\n\n{context.get('message', '')}\n\n— D3Z – Delivered by Zay\n{BUSINESS_EMAIL}"
+    subject = subjects.get(template, "DBZ notification")
+    body = f"Hello {context.get('name', 'there')},\n\n{context.get('message', '')}\n\n— DBZ – Delivered by Zay\n{BUSINESS_EMAIL}"
     return send_email(to, subject, body)

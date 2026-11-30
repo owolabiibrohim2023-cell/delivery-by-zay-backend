@@ -39,6 +39,11 @@ class Booking(Base):
     # quantity, dimensions, method, delivery option, notes)
     package_json: Mapped[str] = mapped_column(Text, default="{}")
 
+    # How the customer wants to follow this shipment:
+    #   'in_transit' — DBZ milestone tracking (payment-gated)
+    #   'courier'    — track on the carrier's own portal after handover
+    tracking_mode: Mapped[str] = mapped_column(String(20), default="in_transit", index=True)
+
     status: Mapped[str] = mapped_column(String(30), default="Pending Review", index=True)
     rejection_reason: Mapped[str | None] = mapped_column(Text)
     shipment_id: Mapped[int | None] = mapped_column(index=True)  # set when approved & created

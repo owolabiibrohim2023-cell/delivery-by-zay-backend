@@ -1,4 +1,4 @@
-"""D3Z Logistics API — FastAPI application entrypoint.
+"""DBZ Logistics API — FastAPI application entrypoint.
 
 Phase status:
   • /api/health                 — implemented
@@ -18,7 +18,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.config import settings
 from app.database import Base, engine
 from app.middleware.rate_limit import RateLimitMiddleware
-from app.routers import auth, bookings, health, notifications, payments, quotations, shipments
+from app.routers import admin, auth, bookings, health, notifications, payments, quotations, shipments
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("d3z")
@@ -33,10 +33,16 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=settings.cors_origin_list,
+    allow_origins=[
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+        "http://192.168.252.240:5173",
+    ],
     allow_credentials=True,
-    allow_methods=["GET", "POST", "PATCH", "PUT", "DELETE", "OPTIONS"],
+    allow_methods=["*"],
     allow_headers=["*"],
+
+  
 )
 app.add_middleware(RateLimitMiddleware)
 
@@ -48,6 +54,7 @@ app.include_router(bookings.router, prefix=API_PREFIX)
 app.include_router(quotations.router, prefix=API_PREFIX)
 app.include_router(notifications.router, prefix=API_PREFIX)
 app.include_router(payments.router, prefix=API_PREFIX)
+app.include_router(admin.router, prefix=API_PREFIX)
 
 
 @app.on_event("startup")
