@@ -36,7 +36,7 @@ def create_booking(payload: BookingCreate, db: Session = Depends(get_db)):
         receiver_country=payload.receiver.country,
         receiver_postal_code=payload.receiver.postal_code,
         package_json=json.dumps(payload.pkg.model_dump(), ensure_ascii=False),
-        tracking_mode=(payload.tracking_mode if payload.tracking_mode in ("in_transit", "courier") else "in_transit"),
+        tracking_mode=payload.tracking_mode,
         status="Pending Review",
     )
     db.add(booking)

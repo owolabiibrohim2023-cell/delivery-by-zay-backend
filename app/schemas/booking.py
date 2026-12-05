@@ -1,4 +1,5 @@
 from datetime import datetime
+from typing import Literal
 
 from pydantic import BaseModel, EmailStr, Field
 
@@ -39,8 +40,7 @@ class BookingCreate(BaseModel):
     sender: SenderInfo
     receiver: ReceiverInfo
     pkg: PackageInfo
-    # 'in_transit' (DBZ milestone tracking, payment-gated) or 'courier'
-    tracking_mode: str = Field(default="in_transit")
+    tracking_mode: Literal["in_transit", "courier"] = "in_transit"
 
 
 class BookingRead(BaseModel):

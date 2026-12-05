@@ -53,6 +53,61 @@ def test_booking_captures_tracking_mode(client, booking):
     assert booking["tracking_mode"] == "courier"
 
 
+def test_booking_persists_submitted_fields(booking):
+    with _db() as db:
+        row = db.execute(
+            "SELECT sender_name, sender_email, receiver_city, package_json, tracking_mode "
+            "FROM bookings WHERE reference=?",
+            (booking["reference"],),
+        ).fetchone()
+
+    assert row is not None
+    sender_name, sender_email, receiver_city, package_json, tracking_mode = row
+    assert sender_name == "Ada Obi"
+    assert sender_email == "ada@example.com"
+    assert receiver_city == "London"
+    assert json.loads(package_json)["deliveryOption"] == "Door-to-door delivery"
+    assert tracking_mode == "courier"
+
+
+def test_booking_rejects_unsupported_tracking_mode(client):
+    response = client.post(
+        "/api/bookings",
+        json={
+            "sender": {
+                "full_name": "Ada Obi",
+                "email": "ada@example.com",
+                "phone": "08100000001",
+                "pickup_address": "1 Market Road",
+                "state": "Lagos",
+            },
+            "receiver": {
+                "full_name": "John Smith",
+                "phone": "+447700000002",
+                "address": "10 Down St",
+                "city": "London",
+                "country": "United Kingdom",
+            },
+            "pkg": {
+                "type": "Box",
+                "category": "Personal Effects",
+                "description": "Sealed carton of books",
+                "weight": 4.5,
+                "dimensions": "40 x 35 x 30 cm",
+                "method": "Air Freight",
+                "deliveryOption": "Door-to-door delivery",
+            },
+            "tracking_mode": "unsupported",
+        },
+    )
+
+    assert response.status_code == 422
+    assert any(
+        error["loc"] == ["body", "tracking_mode"]
+        for error in response.json()["detail"]
+    )
+
+
 def test_invoice_auto_creates_gated_shipment(client, admin_headers, invoiced_booking):
     payment = invoiced_booking["payment"]
     assert payment["status"] == "Pending"
