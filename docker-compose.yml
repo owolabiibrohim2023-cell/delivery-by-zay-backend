@@ -1,22 +1,25 @@
 
 # ============================================================
-# D3Z Logistics — FastAPI + PostgreSQL
+# D3Z Logistics — FastAPI + PostgreSQL 16
 # ============================================================
 
 services:
   db:
     image: postgres:16-alpine
-    
     container_name: dbz-postgres
     restart: unless-stopped
+
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-dbz_user}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
       POSTGRES_DB: ${POSTGRES_DB:-dbz_logistics}
+
     ports:
       - "5700:5432"
+
     volumes:
       - dbz_pgdata:/var/lib/postgresql/data
+
     healthcheck:
       test:
         - CMD-SHELL
@@ -30,15 +33,19 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+
     container_name: dbz-backend
     restart: unless-stopped
+
     depends_on:
       db:
         condition: service_healthy
+
     environment:
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-dbz_user}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/${POSTGRES_DB:-dbz_logistics}
 
       ENV: ${ENV:-development}
+
       SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY in .env}
       JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Set JWT_SECRET_KEY in .env}
       JWT_ALGORITHM: ${JWT_ALGORITHM:-HS256}
@@ -48,11 +55,10 @@ services:
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173}
       FRONTEND_URL: ${FRONTEND_URL:-http://localhost:5173}
 
-      SMTP_HOST: ${SMTP_HOST:-}
-      SMTP_PORT: ${SMTP_PORT:-587}
-      SMTP_USER: ${SMTP_USER:-}
-      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
-      EMAIL_FROM: ${EMAIL_FROM:-deliveredbyzay@gmail.com}
+      # Resend email integration
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      EMAIL_FROM: ${EMAIL_FROM:-}
+      EMAIL_REPLY_TO: ${EMAIL_REPLY_TO:-}
 
       PAYSTACK_SECRET_KEY: ${PAYSTACK_SECRET_KEY:-}
       PAYSTACK_PUBLIC_KEY: ${PAYSTACK_PUBLIC_KEY:-}
@@ -66,13 +72,5 @@ services:
       sh -c "alembic upgrade head &&
       uvicorn app.main:app --host 0.0.0.0 --port 8000"
 
-
-
-
- 
-    image: postgres:16
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-
 volumes:
-  postgres_data:
+  dbz_pgdata:
