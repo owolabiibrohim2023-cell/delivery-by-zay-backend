@@ -18,13 +18,24 @@ class Settings(BaseSettings):
     database_url: str = "sqlite:///./d3z_dev.db"
 
     @field_validator("database_url", mode="before")
-    @classmethod
-    def _normalize_database_url(cls, value: str) -> str:
-        """Accept plain postgresql:// URLs (Render/Supabase/Heroku style) and
-        route them through the psycopg 3 driver this project ships with."""
-        if isinstance(value, str) and value.startswith("postgresql://"):
-            return value.replace("postgresql://", "postgresql+psycopg://", 1)
-        return value
+@classmethod
+def _normalize_database_url(cls, value: str) -> str:
+    if isinstance(value, str):
+        if value.startswith("postgres://"):
+            return value.replace(
+                "postgres://",
+                "postgresql+psycopg://",
+                1
+            )
+
+        if value.startswith("postgresql://"):
+            return value.replace(
+                "postgresql://",
+                "postgresql+psycopg://",
+                1
+            )
+
+    return value
 
     # CORS
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
