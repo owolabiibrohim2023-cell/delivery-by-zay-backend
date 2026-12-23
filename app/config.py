@@ -17,7 +17,7 @@ class Settings(BaseSettings):
     # Database (PostgreSQL / Supabase; SQLite fallback for local dev only)
     database_url: str = "sqlite:///./d3z_dev.db"
 
-    @field_validator("database_url", mode="before")
+@field_validator("database_url", mode="before")
 @classmethod
 def _normalize_database_url(cls, value: str) -> str:
     if isinstance(value, str):
